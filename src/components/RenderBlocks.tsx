@@ -5,11 +5,15 @@ import {
   CardGrid,
   Banner,
   SplitFeatureCard,
+  SplitPanel,
   ImageCard,
+  Icon,
   PageLane,
   Text,
   type LaneWidth,
   type IconName,
+  type HeroVariant,
+  type HeroAction,
 } from "@haigis/component-library"
 import type { BreadcrumbItem } from "@haigis/component-library"
 import type { Media as MediaType } from "@/payload-types"
@@ -19,6 +23,13 @@ type Block = {
   [key: string]: unknown
 }
 
+type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
+
+function parseHeadingLevel(value: unknown, fallback: HeadingLevel): HeadingLevel {
+  if (typeof value === "string" && /^h[1-6]$/.test(value)) return value as HeadingLevel
+  return fallback
+}
+
 type RenderBlocksProps = {
   blocks: Block[]
   breadcrumbs?: BreadcrumbItem[]
@@ -26,6 +37,8 @@ type RenderBlocksProps = {
 
 const spacingClasses = {
   default: "mt-16 lg:mt-20",
+  half: "mt-8 lg:mt-10",
+  medium: "mt-8",
   compact: "mt-5",
   none: "",
 }
@@ -58,22 +71,45 @@ function RenderBlock({ block, breadcrumbs }: { block: Block; breadcrumbs?: Bread
       return <CardGridRenderer block={block} />
     case "splitFeature":
       return <SplitFeatureRenderer block={block} />
+    case "splitPanel":
+      return <SplitPanelRenderer block={block} />
     default:
       return null
   }
 }
 
 function HeroRenderer({ block, breadcrumbs }: { block: Block; breadcrumbs?: BreadcrumbItem[] }) {
+  const heroImage = block.image as MediaType | undefined
+  const rawActions = (block.actions as Array<{
+    label: string
+    href?: string
+    style?: "link" | "button"
+    variant?: "primary" | "secondary"
+  }>) || []
+
+  const actions: HeroAction[] = rawActions.map(a => ({
+    label: a.label,
+    href: a.href,
+    style: a.style || "button",
+    variant: a.variant || "primary",
+  }))
+
   return (
     <Hero
+      variant={(block.variant as HeroVariant) || "default"}
       breadcrumbs={breadcrumbs?.length ? breadcrumbs : undefined}
       chip={block.chip as string | undefined}
       title={block.title as string}
       body={block.body as string | undefined}
       width={Number(block.width || 10) as LaneWidth}
-      actions={
-        (block.actions as Array<{ label: string; href?: string; variant?: "primary" | "secondary" }>) || []
+      headingLevel={parseHeadingLevel(block.headingLevel, "h1")}
+      imagePosition={(block.imagePosition as "left" | "right") || "right"}
+      image={
+        heroImage?.url
+          ? <img src={heroImage.url} alt={heroImage.alt || ""} className="h-full w-full object-cover" />
+          : undefined
       }
+      actions={actions}
     />
   )
 }
@@ -84,10 +120,11 @@ function SectionRenderer({ block }: { block: Block }) {
       <Section
         title={block.title as string | undefined}
         description={block.description as string | undefined}
+        headingLevel={parseHeadingLevel(block.headingLevel, "h2")}
       >
         {block.content ? (
           <div className="prose prose-neutral dark:prose-invert max-w-none">
-            <Text tone="muted">Rich text content renders here.</Text>
+            <Text tone="muted">{block.content as string}</Text>
           </div>
         ) : null}
       </Section>
@@ -118,6 +155,20 @@ const placeholderGradients = [
   "linear-gradient(135deg, #4ade80 0%, #22d3ee 50%, #818cf8 100%)",
 ]
 
+type CardData = {
+  icon?: IconName
+  eyebrow?: string
+  title: string
+  description?: string
+  body?: string
+  actionLabel?: string
+  actionHref?: string
+  actionStyle?: "link" | "button"
+  actionVariant?: "primary" | "secondary" | "outline"
+  image?: string | MediaType
+  tone?: "default" | "alt" | "muted" | "elevated"
+}
+
 function CardGridRenderer({ block }: { block: Block }) {
   const isBanner = block.blockType === "banner"
   const columns = isBanner ? 1 : Number(block.columns || 3)
@@ -125,23 +176,13 @@ function CardGridRenderer({ block }: { block: Block }) {
   const imagePosition = (block.imagePosition as "top" | "left" | "right") || "top"
   const iconPosition =
     (block.iconPosition as "top" | "left" | "right") || imagePosition
+  const cardHl = parseHeadingLevel(block.cardHeadingLevel, "h3")
 
   if (isBanner || columns === 1) {
     return <BannerCardRenderer block={block} showImages={showImages} />
   }
 
-  const cards = (block.cards as Array<{
-    icon?: IconName
-    eyebrow?: string
-    title: string
-    description?: string
-    body?: string
-    linkLabel?: string
-    linkHref?: string
-    actionLabel?: string
-    actionHref?: string
-    image?: string | MediaType
-  }>) || []
+  const cards = (block.cards as CardData[]) || []
 
   return (
     <PageLane>
@@ -150,6 +191,7 @@ function CardGridRenderer({ block }: { block: Block }) {
           <SectionIntro
             title={block.sectionTitle as string}
             description={block.sectionDescription as string | undefined}
+            headingLevel={parseHeadingLevel(block.headingLevel, "h2")}
           />
         ) : null}
         <CardGrid columns={columns as 2 | 3 | 4}>
@@ -186,8 +228,11 @@ function CardGridRenderer({ block }: { block: Block }) {
                 eyebrow={card.eyebrow}
                 title={card.title}
                 body={card.description || card.body || ""}
-                actionLabel={card.linkLabel || card.actionLabel}
-                actionHref={card.linkHref || card.actionHref}
+                actionLabel={card.actionLabel}
+                actionHref={card.actionHref}
+                actionStyle={card.actionStyle || "link"}
+                actionVariant={card.actionVariant || "primary"}
+                headingLevel={cardHl}
                 image={image}
               />
             )
@@ -199,6 +244,7 @@ function CardGridRenderer({ block }: { block: Block }) {
 }
 
 function BannerCardRenderer({ block, showImages }: { block: Block; showImages: boolean }) {
+  const hl = parseHeadingLevel(block.cardHeadingLevel ?? block.headingLevel, "h2")
   const isBanner = block.blockType === "banner"
   const imagePosition = (block.imagePosition as "top" | "left" | "right") || "left"
   const iconPosition =
@@ -212,31 +258,20 @@ function BannerCardRenderer({ block, showImages }: { block: Block; showImages: b
     ? (block.actionPosition as "below" | "left" | "right") || "right"
     : linkPosition
 
-  const cards = isBanner
+  const cards: CardData[] = isBanner
     ? [{
         icon: block.icon as IconName | undefined,
         eyebrow: block.eyebrow as string | undefined,
         title: block.title as string,
         description: block.body as string | undefined,
-        linkLabel: block.actionLabel as string | undefined,
-        linkHref: block.actionHref as string | undefined,
+        actionLabel: block.actionLabel as string | undefined,
+        actionHref: block.actionHref as string | undefined,
+        actionStyle: (block.actionStyle as "link" | "button") || "button",
         actionVariant: (block.actionVariant as "primary" | "secondary" | "outline") || "primary",
         image: block.image as MediaType | undefined,
         tone: (block.tone as "default" | "alt" | "muted" | "elevated") || "default",
       }]
-    : (block.cards as Array<{
-        icon?: IconName
-        eyebrow?: string
-        title: string
-        description?: string
-        body?: string
-        linkLabel?: string
-        linkHref?: string
-        actionLabel?: string
-        actionHref?: string
-        actionVariant?: "primary" | "secondary" | "outline"
-        image?: string | MediaType
-      }>) || []
+    : (block.cards as CardData[]) || []
 
   return (
     <PageLane>
@@ -245,6 +280,7 @@ function BannerCardRenderer({ block, showImages }: { block: Block; showImages: b
           <SectionIntro
             title={block.sectionTitle as string}
             description={block.sectionDescription as string | undefined}
+            headingLevel={parseHeadingLevel(block.headingLevel, "h2")}
           />
         ) : null}
         <div className="space-y-5">
@@ -252,12 +288,10 @@ function BannerCardRenderer({ block, showImages }: { block: Block; showImages: b
             const imageSource = getMediaSource(card.image)
             const imageUrl = imageSource.url
             const imageAlt = imageSource.alt
-            const label = card.linkLabel || (card as Record<string, unknown>).actionLabel as string | undefined
-            const href = card.linkHref || (card as Record<string, unknown>).actionHref as string | undefined
-            const action = label
+            const action = card.actionLabel
               ? {
-                  label,
-                  href,
+                  label: card.actionLabel,
+                  href: card.actionHref,
                   variant: card.actionVariant || ("primary" as const),
                 }
               : undefined
@@ -285,12 +319,13 @@ function BannerCardRenderer({ block, showImages }: { block: Block; showImages: b
                 key={i}
                 eyebrow={card.eyebrow}
                 title={card.title}
-                body={card.description || (card as Record<string, unknown>).body as string | undefined}
-                tone={(card as Record<string, unknown>).tone as "default" | "alt" | "muted" | "elevated" | undefined}
+                body={card.description || card.body}
+                tone={card.tone}
                 action={action}
                 actionPosition={actionPos}
                 icon={card.icon}
                 iconPosition={resolvedIconPosition}
+                headingLevel={hl}
                 mediaPosition={mediaPos}
                 media={media}
               />
@@ -315,9 +350,49 @@ function SplitFeatureRenderer({ block }: { block: Block }) {
       <SplitFeatureCard
         title={block.title as string}
         description={block.description as string}
-        linkLabel={block.linkLabel as string | undefined}
-        linkHref={block.linkHref as string | undefined}
+        actionLabel={block.actionLabel as string | undefined}
+        actionHref={block.actionHref as string | undefined}
+        actionStyle={(block.actionStyle as "link" | "button") || "link"}
+        actionVariant={(block.actionVariant as "primary" | "secondary" | "outline") || "primary"}
+        headingLevel={parseHeadingLevel(block.headingLevel, "h2")}
         items={items}
+      />
+    </PageLane>
+  )
+}
+
+function SplitPanelRenderer({ block }: { block: Block }) {
+  type ChecklistItem = { icon: IconName; label: string }
+  const items = (block.items as ChecklistItem[]) || []
+  const cardItems = (block.cardItems as ChecklistItem[]) || []
+  const panelImage = block.image as MediaType | undefined
+
+  return (
+    <PageLane>
+      <SplitPanel
+        title={block.title as string}
+        description={block.description as string | undefined}
+        items={items}
+        actionLabel={block.actionLabel as string | undefined}
+        actionHref={block.actionHref as string | undefined}
+        actionStyle={(block.actionStyle as "link" | "button") || "link"}
+        actionVariant={(block.actionVariant as "primary" | "secondary" | "outline") || "primary"}
+        image={
+          panelImage?.url
+            ? <img src={panelImage.url} alt={panelImage.alt || ""} className="h-full w-full object-cover" />
+            : undefined
+        }
+        cardTitle={block.cardTitle as string | undefined}
+        cardDescription={block.cardDescription as string | undefined}
+        cardItems={cardItems}
+        cardActionLabel={block.cardActionLabel as string | undefined}
+        cardActionHref={block.cardActionHref as string | undefined}
+        cardActionStyle={(block.cardActionStyle as "link" | "button") || "button"}
+        cardActionVariant={(block.cardActionVariant as "primary" | "secondary" | "outline") || "primary"}
+        tone={(block.tone as "default" | "dark" | "primary") || "default"}
+        listLayout={(block.listLayout as "below" | "beside") || "below"}
+        headingLevel={parseHeadingLevel(block.headingLevel, "h2")}
+        cardHeadingLevel={parseHeadingLevel(block.cardHeadingLevel, "h3")}
       />
     </PageLane>
   )

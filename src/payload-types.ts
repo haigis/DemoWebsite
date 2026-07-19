@@ -224,89 +224,63 @@ export interface Page {
   layout: (
     | {
         /**
-         * Vertical spacing above this block
-         */
-        spacing?: ('default' | 'compact' | 'none') | null;
-        /**
          * Small pill label above the title
          */
         chip?: string | null;
         title: string;
         body?: string | null;
+        image?: (string | null) | Media;
         actions?:
           | {
               label: string;
               href?: string | null;
-              variant?: ('primary' | 'secondary') | null;
+              style?: ('link' | 'button') | null;
+              variant?: ('primary' | 'secondary' | 'outline') | null;
               id?: string | null;
             }[]
           | null;
+        /**
+         * Vertical spacing above this block
+         */
+        spacing?: ('default' | 'half' | 'medium' | 'compact' | 'none') | null;
+        variant?: ('default' | 'split' | 'centered' | 'minimal') | null;
+        imagePosition?: ('right' | 'left') | null;
         width?: ('8' | '10' | '12') | null;
+        /**
+         * Section heading level (default: H2, Hero: H1)
+         */
+        headingLevel?: ('' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'hero';
       }
     | {
+        title?: string | null;
+        description?: string | null;
+        /**
+         * Body text below the heading
+         */
+        content?: string | null;
         /**
          * Vertical spacing above this block
          */
-        spacing?: ('default' | 'compact' | 'none') | null;
-        title?: string | null;
-        description?: string | null;
-        content?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
+        spacing?: ('default' | 'half' | 'medium' | 'compact' | 'none') | null;
+        /**
+         * Section heading level (default: H2, Hero: H1)
+         */
+        headingLevel?: ('' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'section';
       }
     | {
         /**
-         * Vertical spacing above this block
-         */
-        spacing?: ('default' | 'compact' | 'none') | null;
-        /**
-         * Optional heading shown above the grid
+         * Optional heading above the grid
          */
         sectionTitle?: string | null;
         sectionDescription?: string | null;
-        columns?: ('1' | '2' | '3' | '4') | null;
-        /**
-         * Show uploaded images; multi-column cards without an image or icon use a placeholder
-         */
-        showImages?: boolean | null;
-        /**
-         * Used by images in one-column cards
-         */
-        imagePosition?: ('top' | 'left' | 'right') | null;
-        /**
-         * Where selected icons appear relative to the card text
-         */
-        iconPosition?: ('top' | 'left' | 'right') | null;
-        /**
-         * Used by actions in one-column cards
-         */
-        linkPosition?: ('below' | 'left' | 'right') | null;
         cards: {
-          /**
-           * Optional card image
-           */
           image?: (string | null) | Media;
-          /**
-           * Optional supporting icon; may be used with or without an image
-           */
           icon?:
             | (
                 | 'alert-circle'
@@ -361,28 +335,48 @@ export interface Page {
               )
             | null;
           /**
-           * Tag shown as a chip (overlaps image when present)
+           * Tag shown as a chip
            */
           eyebrow?: string | null;
           title: string;
           description: string;
-          linkLabel?: string | null;
-          linkHref?: string | null;
+          actionLabel?: string | null;
+          actionHref?: string | null;
+          actionStyle?: ('link' | 'button') | null;
+          actionVariant?: ('primary' | 'secondary' | 'outline') | null;
           id?: string | null;
         }[];
+        /**
+         * Vertical spacing above this block
+         */
+        spacing?: ('default' | 'half' | 'medium' | 'compact' | 'none') | null;
+        columns?: ('1' | '2' | '3' | '4') | null;
+        /**
+         * Uncheck to hide images; cards without an image or icon get a placeholder gradient
+         */
+        showImages?: boolean | null;
+        iconPosition?: ('top' | 'left' | 'right') | null;
+        imagePosition?: ('top' | 'left' | 'right') | null;
+        linkPosition?: ('below' | 'left' | 'right') | null;
+        /**
+         * Section heading level (default: H2, Hero: H1)
+         */
+        headingLevel?: ('' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+        /**
+         * Card heading level (default: H3)
+         */
+        cardHeadingLevel?: ('' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'cardGrid';
       }
     | {
-        /**
-         * Vertical spacing above this block
-         */
-        spacing?: ('default' | 'compact' | 'none') | null;
         title: string;
         description: string;
-        linkLabel?: string | null;
-        linkHref?: string | null;
+        actionLabel?: string | null;
+        actionHref?: string | null;
+        actionStyle?: ('link' | 'button') | null;
+        actionVariant?: ('primary' | 'secondary' | 'outline') | null;
         items: {
           icon:
             | 'alert-circle'
@@ -439,9 +433,167 @@ export interface Page {
           href?: string | null;
           id?: string | null;
         }[];
+        /**
+         * Vertical spacing above this block
+         */
+        spacing?: ('default' | 'half' | 'medium' | 'compact' | 'none') | null;
+        /**
+         * Section heading level (default: H2, Hero: H1)
+         */
+        headingLevel?: ('' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'splitFeature';
+      }
+    | {
+        title: string;
+        description?: string | null;
+        items?:
+          | {
+              icon:
+                | 'alert-circle'
+                | 'arrow-right'
+                | 'book-open'
+                | 'calendar'
+                | 'check'
+                | 'check-circle'
+                | 'chevron-right'
+                | 'clock'
+                | 'code'
+                | 'compass'
+                | 'database'
+                | 'download'
+                | 'external-link'
+                | 'eye'
+                | 'file-text'
+                | 'filter'
+                | 'folder'
+                | 'globe'
+                | 'heart'
+                | 'home'
+                | 'image'
+                | 'info'
+                | 'layers'
+                | 'lightbulb'
+                | 'link'
+                | 'lock'
+                | 'mail'
+                | 'map-pin'
+                | 'menu'
+                | 'message-circle'
+                | 'pencil'
+                | 'phone'
+                | 'play'
+                | 'rocket'
+                | 'search'
+                | 'send'
+                | 'settings'
+                | 'share'
+                | 'shield-check'
+                | 'sparkles'
+                | 'star'
+                | 'tag'
+                | 'trash'
+                | 'trending-up'
+                | 'user'
+                | 'users'
+                | 'wrench'
+                | 'x'
+                | 'zap';
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        actionLabel?: string | null;
+        actionHref?: string | null;
+        actionStyle?: ('link' | 'button') | null;
+        actionVariant?: ('primary' | 'secondary' | 'outline') | null;
+        /**
+         * Background image shown behind the right card
+         */
+        image?: (string | null) | Media;
+        cardTitle?: string | null;
+        cardDescription?: string | null;
+        cardItems?:
+          | {
+              icon:
+                | 'alert-circle'
+                | 'arrow-right'
+                | 'book-open'
+                | 'calendar'
+                | 'check'
+                | 'check-circle'
+                | 'chevron-right'
+                | 'clock'
+                | 'code'
+                | 'compass'
+                | 'database'
+                | 'download'
+                | 'external-link'
+                | 'eye'
+                | 'file-text'
+                | 'filter'
+                | 'folder'
+                | 'globe'
+                | 'heart'
+                | 'home'
+                | 'image'
+                | 'info'
+                | 'layers'
+                | 'lightbulb'
+                | 'link'
+                | 'lock'
+                | 'mail'
+                | 'map-pin'
+                | 'menu'
+                | 'message-circle'
+                | 'pencil'
+                | 'phone'
+                | 'play'
+                | 'rocket'
+                | 'search'
+                | 'send'
+                | 'settings'
+                | 'share'
+                | 'shield-check'
+                | 'sparkles'
+                | 'star'
+                | 'tag'
+                | 'trash'
+                | 'trending-up'
+                | 'user'
+                | 'users'
+                | 'wrench'
+                | 'x'
+                | 'zap';
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        cardActionLabel?: string | null;
+        cardActionHref?: string | null;
+        cardActionStyle?: ('link' | 'button') | null;
+        cardActionVariant?: ('primary' | 'secondary' | 'outline') | null;
+        /**
+         * Vertical spacing above this block
+         */
+        spacing?: ('default' | 'half' | 'medium' | 'compact' | 'none') | null;
+        tone?: ('default' | 'dark' | 'primary') | null;
+        /**
+         * Where the left panel checklist appears relative to the heading and description
+         */
+        listLayout?: ('below' | 'beside') | null;
+        /**
+         * Section heading level (default: H2, Hero: H1)
+         */
+        headingLevel?: ('' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+        /**
+         * Card heading level (default: H3)
+         */
+        cardHeadingLevel?: ('' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'splitPanel';
       }
   )[];
   meta?: {
@@ -654,43 +806,43 @@ export interface PagesSelect<T extends boolean = true> {
         hero?:
           | T
           | {
-              spacing?: T;
               chip?: T;
               title?: T;
               body?: T;
+              image?: T;
               actions?:
                 | T
                 | {
                     label?: T;
                     href?: T;
+                    style?: T;
                     variant?: T;
                     id?: T;
                   };
+              spacing?: T;
+              variant?: T;
+              imagePosition?: T;
               width?: T;
+              headingLevel?: T;
               id?: T;
               blockName?: T;
             };
         section?:
           | T
           | {
-              spacing?: T;
               title?: T;
               description?: T;
               content?: T;
+              spacing?: T;
+              headingLevel?: T;
               id?: T;
               blockName?: T;
             };
         cardGrid?:
           | T
           | {
-              spacing?: T;
               sectionTitle?: T;
               sectionDescription?: T;
-              columns?: T;
-              showImages?: T;
-              imagePosition?: T;
-              iconPosition?: T;
-              linkPosition?: T;
               cards?:
                 | T
                 | {
@@ -699,21 +851,32 @@ export interface PagesSelect<T extends boolean = true> {
                     eyebrow?: T;
                     title?: T;
                     description?: T;
-                    linkLabel?: T;
-                    linkHref?: T;
+                    actionLabel?: T;
+                    actionHref?: T;
+                    actionStyle?: T;
+                    actionVariant?: T;
                     id?: T;
                   };
+              spacing?: T;
+              columns?: T;
+              showImages?: T;
+              iconPosition?: T;
+              imagePosition?: T;
+              linkPosition?: T;
+              headingLevel?: T;
+              cardHeadingLevel?: T;
               id?: T;
               blockName?: T;
             };
         splitFeature?:
           | T
           | {
-              spacing?: T;
               title?: T;
               description?: T;
-              linkLabel?: T;
-              linkHref?: T;
+              actionLabel?: T;
+              actionHref?: T;
+              actionStyle?: T;
+              actionVariant?: T;
               items?:
                 | T
                 | {
@@ -723,6 +886,46 @@ export interface PagesSelect<T extends boolean = true> {
                     href?: T;
                     id?: T;
                   };
+              spacing?: T;
+              headingLevel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        splitPanel?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              items?:
+                | T
+                | {
+                    icon?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              actionLabel?: T;
+              actionHref?: T;
+              actionStyle?: T;
+              actionVariant?: T;
+              image?: T;
+              cardTitle?: T;
+              cardDescription?: T;
+              cardItems?:
+                | T
+                | {
+                    icon?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              cardActionLabel?: T;
+              cardActionHref?: T;
+              cardActionStyle?: T;
+              cardActionVariant?: T;
+              spacing?: T;
+              tone?: T;
+              listLayout?: T;
+              headingLevel?: T;
+              cardHeadingLevel?: T;
               id?: T;
               blockName?: T;
             };

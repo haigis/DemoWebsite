@@ -3,6 +3,7 @@ import { getPayload } from "payload"
 import config from "@/payload.config"
 import { RenderBlocks } from "@/components/RenderBlocks"
 import { PageTheme } from "@/components/PageTheme"
+import { SiteHeaderBlock, SiteFooterBlock } from "@/components/SiteChrome"
 import { buildBreadcrumbs } from "@/lib/breadcrumbs"
 
 type Props = {
@@ -26,9 +27,11 @@ export default async function Page({ params }: Props) {
 
   return (
     <PageTheme theme={page.colorTheme} mode={page.colorMode}>
+      <SiteHeaderBlock />
       <main>
         <RenderBlocks blocks={page.layout} breadcrumbs={breadcrumbs} />
       </main>
+      <SiteFooterBlock />
     </PageTheme>
   )
 }

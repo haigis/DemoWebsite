@@ -4,6 +4,7 @@ import { HeroBlock } from "@/blocks/Hero"
 import { SectionBlock } from "@/blocks/Section"
 import { CardGridBlock } from "@/blocks/CardGrid"
 import { SplitFeatureBlock } from "@/blocks/SplitFeature"
+import { SplitPanelBlock } from "@/blocks/SplitPanel"
 
 export const Pages: CollectionConfig = {
   slug: "pages",
@@ -86,6 +87,7 @@ export const Pages: CollectionConfig = {
         SectionBlock,
         CardGridBlock,
         SplitFeatureBlock,
+        SplitPanelBlock,
       ],
     },
     {

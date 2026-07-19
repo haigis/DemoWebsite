@@ -5,12 +5,13 @@ export const spacingField: Field = {
   type: "select",
   defaultValue: "default",
   options: [
-    { label: "Default", value: "default" },
-    { label: "Compact (tight stack)", value: "compact" },
-    { label: "None (no gap)", value: "none" },
+    { label: "XL", value: "default" },
+    { label: "L", value: "half" },
+    { label: "M", value: "medium" },
+    { label: "S", value: "compact" },
+    { label: "None", value: "none" },
   ],
   admin: {
-    position: "sidebar",
     description: "Vertical spacing above this block",
   },
 }
