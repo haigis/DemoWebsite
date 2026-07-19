@@ -1,0 +1,34 @@
+{
+  "name": "payload-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap"
+  },
+  "dependencies": {
+    "@haigis/component-library": "file:../component-library",
+    "@payloadcms/db-mongodb": "^3.46.0",
+    "@payloadcms/next": "^3.46.0",
+    "@payloadcms/richtext-lexical": "^3.46.0",
+    "lucide-react": "^1.7.0",
+    "next": "15.3.9",
+    "payload": "^3.46.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "sharp": "^0.33.5",
+    "tailwind-merge": "^3.5.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.10",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "tailwindcss": "^4.1.10",
+    "typescript": "^5.9.3"
+  }
+}

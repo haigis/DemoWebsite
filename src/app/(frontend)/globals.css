@@ -1,0 +1,3 @@
+@import "tailwindcss";
+@import "@haigis/component-library/theme.css";
+@source "../../../node_modules/@haigis/component-library/dist";
