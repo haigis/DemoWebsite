@@ -28,7 +28,7 @@ export default async function Page({ params }: Props) {
   return (
     <PageTheme theme={page.colorTheme} mode={page.colorMode}>
       <SiteHeaderBlock />
-      <main>
+      <main className="flex-1">
         <RenderBlocks blocks={page.layout} breadcrumbs={breadcrumbs} />
       </main>
       <SiteFooterBlock />

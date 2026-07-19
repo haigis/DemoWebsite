@@ -20,7 +20,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         <ThemeProvider
           theme={siteTheme.colorTheme}
           mode={siteTheme.colorMode}
-          className="min-h-screen"
+          className="flex min-h-screen flex-col"
         >
           {children}
         </ThemeProvider>

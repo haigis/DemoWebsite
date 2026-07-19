@@ -21,7 +21,7 @@ export function PageTheme({
   }
 
   return (
-    <ThemeProvider theme={theme} mode={mode || "system"} className="min-h-full">
+    <ThemeProvider theme={theme} mode={mode || "system"} className="flex min-h-full flex-1 flex-col">
       {children}
     </ThemeProvider>
   )

@@ -123,9 +123,7 @@ function SectionRenderer({ block }: { block: Block }) {
         headingLevel={parseHeadingLevel(block.headingLevel, "h2")}
       >
         {block.content ? (
-          <div className="prose prose-neutral dark:prose-invert max-w-none">
-            <Text tone="muted">{block.content as string}</Text>
-          </div>
+          <Text tone="muted" className="max-w-prose">{block.content as string}</Text>
         ) : null}
       </Section>
     </PageLane>

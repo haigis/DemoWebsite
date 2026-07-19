@@ -21,7 +21,7 @@ export default async function HomePage() {
     return (
       <>
         <SiteHeaderBlock />
-        <main className="flex min-h-screen items-center justify-center">
+        <main className="flex flex-1 items-center justify-center">
           <Text tone="muted">
             No home page found. Create a page with slug &quot;home&quot; in the{" "}
             <a href="/admin" className="text-primary underline">
@@ -40,7 +40,7 @@ export default async function HomePage() {
   return (
     <PageTheme theme={data.colorTheme} mode={data.colorMode}>
       <SiteHeaderBlock />
-      <main>
+      <main className="flex-1">
         <RenderBlocks blocks={data.layout} breadcrumbs={breadcrumbs} />
       </main>
       <SiteFooterBlock />
