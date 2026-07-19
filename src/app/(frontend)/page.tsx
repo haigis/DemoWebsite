@@ -1,7 +1,9 @@
 import { getPayload } from "payload"
 import config from "@/payload.config"
 import { RenderBlocks } from "@/components/RenderBlocks"
+import { PageTheme } from "@/components/PageTheme"
 import { buildBreadcrumbs } from "@/lib/breadcrumbs"
+import { Text } from "@haigis/component-library"
 
 export default async function HomePage() {
   const payload = await getPayload({ config })
@@ -17,13 +19,13 @@ export default async function HomePage() {
   if (!data) {
     return (
       <main className="flex min-h-screen items-center justify-center">
-        <p className="text-muted-foreground">
+        <Text tone="muted">
           No home page found. Create a page with slug &quot;home&quot; in the{" "}
           <a href="/admin" className="text-primary underline">
             admin panel
           </a>
           .
-        </p>
+        </Text>
       </main>
     )
   }
@@ -31,8 +33,10 @@ export default async function HomePage() {
   const breadcrumbs = await buildBreadcrumbs(payload, data)
 
   return (
-    <main>
-      <RenderBlocks blocks={data.layout} breadcrumbs={breadcrumbs} />
-    </main>
+    <PageTheme theme={data.colorTheme} mode={data.colorMode}>
+      <main>
+        <RenderBlocks blocks={data.layout} breadcrumbs={breadcrumbs} />
+      </main>
+    </PageTheme>
   )
 }

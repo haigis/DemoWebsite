@@ -10,6 +10,7 @@ import { Pages } from "./collections/Pages"
 import { Media } from "./collections/Media"
 import { Header } from "./globals/Header"
 import { Footer } from "./globals/Footer"
+import { SiteTheme } from "./globals/SiteTheme"
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -22,7 +23,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Customers, Pages, Media],
-  globals: [Header, Footer],
+  globals: [Header, Footer, SiteTheme],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {

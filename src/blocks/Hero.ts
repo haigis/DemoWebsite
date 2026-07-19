@@ -1,9 +1,11 @@
 import type { Block } from "payload"
+import { spacingField } from "./spacingField"
 
 export const HeroBlock: Block = {
   slug: "hero",
   labels: { singular: "Hero", plural: "Heroes" },
   fields: [
+    spacingField,
     {
       name: "chip",
       type: "text",

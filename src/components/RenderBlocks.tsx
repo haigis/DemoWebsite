@@ -3,16 +3,11 @@ import {
   Section,
   SectionIntro,
   CardGrid,
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardFooter,
   Banner,
   SplitFeatureCard,
   ImageCard,
   PageLane,
-  Button,
+  Text,
   type LaneWidth,
   type IconName,
 } from "@haigis/component-library"
@@ -29,12 +24,24 @@ type RenderBlocksProps = {
   breadcrumbs?: BreadcrumbItem[]
 }
 
+const spacingClasses = {
+  default: "mt-16 lg:mt-20",
+  compact: "mt-5",
+  none: "",
+}
+
 export function RenderBlocks({ blocks, breadcrumbs }: RenderBlocksProps) {
   return (
-    <div className="space-y-16 pb-16 lg:space-y-20 lg:pb-20">
-      {blocks.map((block, i) => (
-        <RenderBlock key={i} block={block} breadcrumbs={breadcrumbs} />
-      ))}
+    <div className="pb-16 lg:pb-20">
+      {blocks.map((block, i) => {
+        const spacing = (block.spacing as keyof typeof spacingClasses) || "default"
+        const mt = i === 0 ? "" : spacingClasses[spacing]
+        return (
+          <div key={i} className={mt}>
+            <RenderBlock block={block} breadcrumbs={breadcrumbs} />
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -46,13 +53,11 @@ function RenderBlock({ block, breadcrumbs }: { block: Block; breadcrumbs?: Bread
     case "section":
       return <SectionRenderer block={block} />
     case "cardGrid":
-      return <CardGridRenderer block={block} />
+    case "imageCardGrid":
     case "banner":
-      return <BannerRenderer block={block} />
+      return <CardGridRenderer block={block} />
     case "splitFeature":
       return <SplitFeatureRenderer block={block} />
-    case "imageCardGrid":
-      return <ImageCardGridRenderer block={block} />
     default:
       return null
   }
@@ -82,7 +87,7 @@ function SectionRenderer({ block }: { block: Block }) {
       >
         {block.content ? (
           <div className="prose prose-neutral dark:prose-invert max-w-none">
-            <p className="text-muted-foreground">Rich text content renders here.</p>
+            <Text tone="muted">Rich text content renders here.</Text>
           </div>
         ) : null}
       </Section>
@@ -90,14 +95,52 @@ function SectionRenderer({ block }: { block: Block }) {
   )
 }
 
+type MediaValue = string | MediaType | null | undefined
+
+function getMediaSource(value: MediaValue, preferCardSize = false) {
+  const media = typeof value === "object" && value ? value : undefined
+  const preferred = preferCardSize ? media?.sizes?.card : undefined
+
+  return {
+    url: preferred?.url || media?.url || undefined,
+    width: preferred?.width || media?.width || undefined,
+    height: preferred?.height || media?.height || undefined,
+    alt: media?.alt || "",
+  }
+}
+
+const placeholderGradients = [
+  "linear-gradient(135deg, #c084fc 0%, #38bdf8 50%, #34d399 100%)",
+  "linear-gradient(135deg, #34d399 0%, #38bdf8 50%, #a78bfa 100%)",
+  "linear-gradient(135deg, #fbbf24 0%, #f472b6 50%, #a78bfa 100%)",
+  "linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%)",
+  "linear-gradient(135deg, #fb923c 0%, #f472b6 50%, #818cf8 100%)",
+  "linear-gradient(135deg, #4ade80 0%, #22d3ee 50%, #818cf8 100%)",
+]
+
 function CardGridRenderer({ block }: { block: Block }) {
+  const isBanner = block.blockType === "banner"
+  const columns = isBanner ? 1 : Number(block.columns || 3)
+  const showImages = block.showImages !== false
+  const imagePosition = (block.imagePosition as "top" | "left" | "right") || "top"
+  const iconPosition =
+    (block.iconPosition as "top" | "left" | "right") || imagePosition
+
+  if (isBanner || columns === 1) {
+    return <BannerCardRenderer block={block} showImages={showImages} />
+  }
+
   const cards = (block.cards as Array<{
+    icon?: IconName
     eyebrow?: string
     title: string
-    description: string
-    tone?: "default" | "alt" | "muted" | "elevated"
+    description?: string
+    body?: string
     linkLabel?: string
     linkHref?: string
+    actionLabel?: string
+    actionHref?: string
+    image?: string | MediaType
   }>) || []
 
   return (
@@ -109,40 +152,91 @@ function CardGridRenderer({ block }: { block: Block }) {
             description={block.sectionDescription as string | undefined}
           />
         ) : null}
-        <CardGrid columns={Number(block.columns || 3) as 2 | 3}>
-          {cards.map((card, i) => (
-            <Card key={i} tone={card.tone || "default"}>
-              <CardHeader>
-                {card.eyebrow ? (
-                  <p className="col-span-full text-sm font-medium text-primary">{card.eyebrow}</p>
-                ) : null}
-                <CardTitle>{card.title}</CardTitle>
-                <CardDescription>{card.description}</CardDescription>
-              </CardHeader>
-              {card.linkLabel && card.linkHref ? (
-                <CardFooter>
-                  <Button variant="link" className="h-auto px-0" asChild>
-                    <a href={card.linkHref}>{card.linkLabel}</a>
-                  </Button>
-                </CardFooter>
-              ) : null}
-            </Card>
-          ))}
+        <CardGrid columns={columns as 2 | 3 | 4}>
+          {cards.map((card, i) => {
+            const imageSource = getMediaSource(card.image, true)
+            const image = !showImages
+              ? undefined
+              : imageSource.url
+                ? (
+                  <img
+                    src={imageSource.url}
+                    alt={imageSource.alt}
+                    width={imageSource.width}
+                    height={imageSource.height}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                )
+                : card.icon
+                  ? undefined
+                  : (
+                    <div
+                      className="h-full w-full"
+                      style={{ background: placeholderGradients[i % placeholderGradients.length] }}
+                    />
+                  )
+
+            return (
+              <ImageCard
+                key={i}
+                icon={card.icon}
+                iconPosition={iconPosition}
+                eyebrow={card.eyebrow}
+                title={card.title}
+                body={card.description || card.body || ""}
+                actionLabel={card.linkLabel || card.actionLabel}
+                actionHref={card.linkHref || card.actionHref}
+                image={image}
+              />
+            )
+          })}
         </CardGrid>
       </div>
     </PageLane>
   )
 }
 
-function BannerRenderer({ block }: { block: Block }) {
-  const image = block.image as MediaType | undefined
-  const action = block.actionLabel
-    ? {
-        label: block.actionLabel as string,
-        href: block.actionHref as string | undefined,
-        variant: (block.actionVariant as "primary" | "secondary" | "outline") || "primary",
-      }
+function BannerCardRenderer({ block, showImages }: { block: Block; showImages: boolean }) {
+  const isBanner = block.blockType === "banner"
+  const imagePosition = (block.imagePosition as "top" | "left" | "right") || "left"
+  const iconPosition =
+    (block.iconPosition as "top" | "left" | "right") || imagePosition
+  const linkPosition = (block.linkPosition as "below" | "left" | "right") || "right"
+
+  const legacyMediaPosition = isBanner
+    ? (block.mediaPosition as "top" | "left" | "right") || "left"
     : undefined
+  const actionPos = isBanner
+    ? (block.actionPosition as "below" | "left" | "right") || "right"
+    : linkPosition
+
+  const cards = isBanner
+    ? [{
+        icon: block.icon as IconName | undefined,
+        eyebrow: block.eyebrow as string | undefined,
+        title: block.title as string,
+        description: block.body as string | undefined,
+        linkLabel: block.actionLabel as string | undefined,
+        linkHref: block.actionHref as string | undefined,
+        actionVariant: (block.actionVariant as "primary" | "secondary" | "outline") || "primary",
+        image: block.image as MediaType | undefined,
+        tone: (block.tone as "default" | "alt" | "muted" | "elevated") || "default",
+      }]
+    : (block.cards as Array<{
+        icon?: IconName
+        eyebrow?: string
+        title: string
+        description?: string
+        body?: string
+        linkLabel?: string
+        linkHref?: string
+        actionLabel?: string
+        actionHref?: string
+        actionVariant?: "primary" | "secondary" | "outline"
+        image?: string | MediaType
+      }>) || []
 
   return (
     <PageLane>
@@ -153,22 +247,56 @@ function BannerRenderer({ block }: { block: Block }) {
             description={block.sectionDescription as string | undefined}
           />
         ) : null}
-        <Banner
-          eyebrow={block.eyebrow as string | undefined}
-          title={block.title as string}
-          body={block.body as string | undefined}
-          tone={(block.tone as "default" | "alt" | "muted" | "elevated") || "default"}
-          action={action}
-          media={
-            image?.url ? (
-              <img
-                src={image.url}
-                alt={image.alt || ""}
-                className="h-full w-full object-cover"
+        <div className="space-y-5">
+          {cards.map((card, i) => {
+            const imageSource = getMediaSource(card.image)
+            const imageUrl = imageSource.url
+            const imageAlt = imageSource.alt
+            const label = card.linkLabel || (card as Record<string, unknown>).actionLabel as string | undefined
+            const href = card.linkHref || (card as Record<string, unknown>).actionHref as string | undefined
+            const action = label
+              ? {
+                  label,
+                  href,
+                  variant: card.actionVariant || ("primary" as const),
+                }
+              : undefined
+
+            const hasImage = showImages && !!imageUrl
+            const media = hasImage
+              ? (
+                <img
+                  src={imageUrl}
+                  alt={imageAlt}
+                  width={imageSource.width}
+                  height={imageSource.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              )
+              : undefined
+
+            const mediaPos = isBanner ? legacyMediaPosition : imagePosition
+            const resolvedIconPosition = isBanner ? legacyMediaPosition : iconPosition
+
+            return (
+              <Banner
+                key={i}
+                eyebrow={card.eyebrow}
+                title={card.title}
+                body={card.description || (card as Record<string, unknown>).body as string | undefined}
+                tone={(card as Record<string, unknown>).tone as "default" | "alt" | "muted" | "elevated" | undefined}
+                action={action}
+                actionPosition={actionPos}
+                icon={card.icon}
+                iconPosition={resolvedIconPosition}
+                mediaPosition={mediaPos}
+                media={media}
               />
-            ) : undefined
-          }
-        />
+            )
+          })}
+        </div>
       </div>
     </PageLane>
   )
@@ -191,65 +319,6 @@ function SplitFeatureRenderer({ block }: { block: Block }) {
         linkHref={block.linkHref as string | undefined}
         items={items}
       />
-    </PageLane>
-  )
-}
-
-const placeholderGradients = [
-  "linear-gradient(135deg, #c084fc 0%, #38bdf8 50%, #34d399 100%)",
-  "linear-gradient(135deg, #34d399 0%, #38bdf8 50%, #a78bfa 100%)",
-  "linear-gradient(135deg, #fbbf24 0%, #f472b6 50%, #a78bfa 100%)",
-  "linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%)",
-  "linear-gradient(135deg, #fb923c 0%, #f472b6 50%, #818cf8 100%)",
-  "linear-gradient(135deg, #4ade80 0%, #22d3ee 50%, #818cf8 100%)",
-]
-
-function ImageCardGridRenderer({ block }: { block: Block }) {
-  const cards = (block.cards as Array<{
-    eyebrow?: string
-    title: string
-    body: string
-    actionLabel?: string
-    actionHref?: string
-    image?: MediaType
-  }>) || []
-
-  return (
-    <PageLane>
-      <div className="space-y-8">
-        {block.sectionTitle ? (
-          <SectionIntro
-            title={block.sectionTitle as string}
-            description={block.sectionDescription as string | undefined}
-          />
-        ) : null}
-        <CardGrid columns={Number(block.columns || 3) as 2 | 3}>
-          {cards.map((card, i) => (
-            <ImageCard
-              key={i}
-              eyebrow={card.eyebrow}
-              title={card.title}
-              body={card.body}
-              actionLabel={card.actionLabel}
-              actionHref={card.actionHref}
-              image={
-                card.image?.url ? (
-                  <img
-                    src={card.image.url}
-                    alt={card.image.alt || ""}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div
-                    className="h-full w-full"
-                    style={{ background: placeholderGradients[i % placeholderGradients.length] }}
-                  />
-                )
-              }
-            />
-          ))}
-        </CardGrid>
-      </div>
     </PageLane>
   )
 }

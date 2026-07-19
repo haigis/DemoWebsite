@@ -95,10 +95,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    'site-theme': SiteTheme;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'site-theme': SiteThemeSelect<false> | SiteThemeSelect<true>;
   };
   locale: null;
   widgets: {
@@ -217,8 +219,14 @@ export interface Page {
    * Label shown in breadcrumbs (defaults to page title)
    */
   breadcrumbLabel?: string | null;
+  colorTheme?: ('inherit' | 'indigo' | 'ocean' | 'forest' | 'coral') | null;
+  colorMode?: ('light' | 'dark' | 'system') | null;
   layout: (
     | {
+        /**
+         * Vertical spacing above this block
+         */
+        spacing?: ('default' | 'compact' | 'none') | null;
         /**
          * Small pill label above the title
          */
@@ -239,6 +247,10 @@ export interface Page {
         blockType: 'hero';
       }
     | {
+        /**
+         * Vertical spacing above this block
+         */
+        spacing?: ('default' | 'compact' | 'none') | null;
         title?: string | null;
         description?: string | null;
         content?: {
@@ -262,16 +274,98 @@ export interface Page {
       }
     | {
         /**
+         * Vertical spacing above this block
+         */
+        spacing?: ('default' | 'compact' | 'none') | null;
+        /**
          * Optional heading shown above the grid
          */
         sectionTitle?: string | null;
         sectionDescription?: string | null;
-        columns?: ('2' | '3') | null;
+        columns?: ('1' | '2' | '3' | '4') | null;
+        /**
+         * Show uploaded images; multi-column cards without an image or icon use a placeholder
+         */
+        showImages?: boolean | null;
+        /**
+         * Used by images in one-column cards
+         */
+        imagePosition?: ('top' | 'left' | 'right') | null;
+        /**
+         * Where selected icons appear relative to the card text
+         */
+        iconPosition?: ('top' | 'left' | 'right') | null;
+        /**
+         * Used by actions in one-column cards
+         */
+        linkPosition?: ('below' | 'left' | 'right') | null;
         cards: {
+          /**
+           * Optional card image
+           */
+          image?: (string | null) | Media;
+          /**
+           * Optional supporting icon; may be used with or without an image
+           */
+          icon?:
+            | (
+                | 'alert-circle'
+                | 'arrow-right'
+                | 'book-open'
+                | 'calendar'
+                | 'check'
+                | 'check-circle'
+                | 'chevron-right'
+                | 'clock'
+                | 'code'
+                | 'compass'
+                | 'database'
+                | 'download'
+                | 'external-link'
+                | 'eye'
+                | 'file-text'
+                | 'filter'
+                | 'folder'
+                | 'globe'
+                | 'heart'
+                | 'home'
+                | 'image'
+                | 'info'
+                | 'layers'
+                | 'lightbulb'
+                | 'link'
+                | 'lock'
+                | 'mail'
+                | 'map-pin'
+                | 'menu'
+                | 'message-circle'
+                | 'pencil'
+                | 'phone'
+                | 'play'
+                | 'rocket'
+                | 'search'
+                | 'send'
+                | 'settings'
+                | 'share'
+                | 'shield-check'
+                | 'sparkles'
+                | 'star'
+                | 'tag'
+                | 'trash'
+                | 'trending-up'
+                | 'user'
+                | 'users'
+                | 'wrench'
+                | 'x'
+                | 'zap'
+              )
+            | null;
+          /**
+           * Tag shown as a chip (overlaps image when present)
+           */
           eyebrow?: string | null;
           title: string;
           description: string;
-          tone?: ('default' | 'alt' | 'muted' | 'elevated') | null;
           linkLabel?: string | null;
           linkHref?: string | null;
           id?: string | null;
@@ -282,23 +376,9 @@ export interface Page {
       }
     | {
         /**
-         * Optional heading shown above the banner
+         * Vertical spacing above this block
          */
-        sectionTitle?: string | null;
-        sectionDescription?: string | null;
-        eyebrow?: string | null;
-        title: string;
-        body?: string | null;
-        tone?: ('default' | 'alt' | 'muted' | 'elevated') | null;
-        actionLabel?: string | null;
-        actionHref?: string | null;
-        actionVariant?: ('primary' | 'secondary' | 'outline') | null;
-        image?: (string | null) | Media;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'banner';
-      }
-    | {
+        spacing?: ('default' | 'compact' | 'none') | null;
         title: string;
         description: string;
         linkLabel?: string | null;
@@ -362,26 +442,6 @@ export interface Page {
         id?: string | null;
         blockName?: string | null;
         blockType: 'splitFeature';
-      }
-    | {
-        /**
-         * Optional heading shown above the grid
-         */
-        sectionTitle?: string | null;
-        sectionDescription?: string | null;
-        columns?: ('2' | '3') | null;
-        cards: {
-          eyebrow?: string | null;
-          title: string;
-          body: string;
-          actionLabel?: string | null;
-          actionHref?: string | null;
-          image?: (string | null) | Media;
-          id?: string | null;
-        }[];
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'imageCardGrid';
       }
   )[];
   meta?: {
@@ -586,12 +646,15 @@ export interface PagesSelect<T extends boolean = true> {
   slug?: T;
   parent?: T;
   breadcrumbLabel?: T;
+  colorTheme?: T;
+  colorMode?: T;
   layout?:
     | T
     | {
         hero?:
           | T
           | {
+              spacing?: T;
               chip?: T;
               title?: T;
               body?: T;
@@ -610,6 +673,7 @@ export interface PagesSelect<T extends boolean = true> {
         section?:
           | T
           | {
+              spacing?: T;
               title?: T;
               description?: T;
               content?: T;
@@ -619,16 +683,22 @@ export interface PagesSelect<T extends boolean = true> {
         cardGrid?:
           | T
           | {
+              spacing?: T;
               sectionTitle?: T;
               sectionDescription?: T;
               columns?: T;
+              showImages?: T;
+              imagePosition?: T;
+              iconPosition?: T;
+              linkPosition?: T;
               cards?:
                 | T
                 | {
+                    image?: T;
+                    icon?: T;
                     eyebrow?: T;
                     title?: T;
                     description?: T;
-                    tone?: T;
                     linkLabel?: T;
                     linkHref?: T;
                     id?: T;
@@ -636,25 +706,10 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        banner?:
-          | T
-          | {
-              sectionTitle?: T;
-              sectionDescription?: T;
-              eyebrow?: T;
-              title?: T;
-              body?: T;
-              tone?: T;
-              actionLabel?: T;
-              actionHref?: T;
-              actionVariant?: T;
-              image?: T;
-              id?: T;
-              blockName?: T;
-            };
         splitFeature?:
           | T
           | {
+              spacing?: T;
               title?: T;
               description?: T;
               linkLabel?: T;
@@ -666,26 +721,6 @@ export interface PagesSelect<T extends boolean = true> {
                     label?: T;
                     body?: T;
                     href?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        imageCardGrid?:
-          | T
-          | {
-              sectionTitle?: T;
-              sectionDescription?: T;
-              columns?: T;
-              cards?:
-                | T
-                | {
-                    eyebrow?: T;
-                    title?: T;
-                    body?: T;
-                    actionLabel?: T;
-                    actionHref?: T;
-                    image?: T;
                     id?: T;
                   };
               id?: T;
@@ -831,6 +866,17 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-theme".
+ */
+export interface SiteTheme {
+  id: string;
+  colorTheme: 'indigo' | 'ocean' | 'forest' | 'coral';
+  colorMode: 'light' | 'dark' | 'system';
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -861,6 +907,17 @@ export interface FooterSelect<T extends boolean = true> {
         label?: T;
         href?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-theme_select".
+ */
+export interface SiteThemeSelect<T extends boolean = true> {
+  colorTheme?: T;
+  colorMode?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

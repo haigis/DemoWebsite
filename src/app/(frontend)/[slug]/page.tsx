@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import { getPayload } from "payload"
 import config from "@/payload.config"
 import { RenderBlocks } from "@/components/RenderBlocks"
+import { PageTheme } from "@/components/PageTheme"
 import { buildBreadcrumbs } from "@/lib/breadcrumbs"
 
 type Props = {
@@ -24,9 +25,11 @@ export default async function Page({ params }: Props) {
   const breadcrumbs = await buildBreadcrumbs(payload, page)
 
   return (
-    <main>
-      <RenderBlocks blocks={page.layout} breadcrumbs={breadcrumbs} />
-    </main>
+    <PageTheme theme={page.colorTheme} mode={page.colorMode}>
+      <main>
+        <RenderBlocks blocks={page.layout} breadcrumbs={breadcrumbs} />
+      </main>
+    </PageTheme>
   )
 }
 
